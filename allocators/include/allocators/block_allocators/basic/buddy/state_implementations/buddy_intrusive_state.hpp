@@ -59,7 +59,7 @@ namespace dd99_allocators_namespace::block_allocator::buddy_namespace
         // TODO:
         static constexpr
         split_block
-        calculate_block_split(block blk)
+        calculate_block_split([[maybe_unused]] block blk)
         {
             // // check if memory is not enough for 1 block + minimal bitmap
             // if (memory_size < bitmap_type::block_size + block_size)
