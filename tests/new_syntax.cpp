@@ -1,5 +1,5 @@
 
-#include <allocators/structures/blocks/self_contained_block.hpp>
+#include <allocators/memory_blocks.hpp>
 #include <allocators/block_allocators/new.hpp>
 #include <allocators/block_allocators/basic/stack/stack.hpp>
 #include <allocators/pointer_allocators/basic.hpp>
@@ -23,7 +23,7 @@ int main()
     namespace blk_alloc = mem::block_allocator;
     namespace ptr_alloc = mem::pointer_allocator;
 
-    mem::self_contained_block<512> stack_block, stack_ptr_block;
+    mem::inline_block<512> stack_block, stack_ptr_block;
     auto my_block_allocator = blk_alloc::Stack{stack_block.get_block()};
     auto my_ptr_allocator = ptr_alloc::Basic<decltype(my_block_allocator)>{stack_ptr_block.get_block()};
 

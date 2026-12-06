@@ -1,12 +1,13 @@
 #pragma once
 
-#include <allocators/block_allocators/block_allocator.hpp>
+#include <memory_blocks/block.hpp>
+#include <utility>
 
-namespace dd99_allocators_namespace
+namespace dd99_memory_blocks_namespace
 {
 
     // TODO: Find better name.
-    // This is a block that holds a reference to an allocator.
+    // A block that owns its memory, and frees it with its deallocator.
     // It deallocates itself on destruction.
     // Same semantics as a unique_ptr.
     // Does not allow copy, only move.
@@ -87,12 +88,8 @@ namespace dd99_allocators_namespace
 
 
 
-    template <Block_Allocator Allocator>
-    constexpr auto
-    allocate_raii_block(Allocator & allocator, std::size_t requested_size, std::size_t requested_alignment = 1) noexcept
-    {
-        return raii_block{allocator.allocate(requested_size, requested_alignment), [&](block blk){ allocator.deallocate(blk); }};
-    }
+    // allocate_raii_block, which takes a block allocator, is in the allocators library
+    // (allocators/block_allocators/allocate_raii_block.hpp): this library does not depend on allocators.
 
 }
 

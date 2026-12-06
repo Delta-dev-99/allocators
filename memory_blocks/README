@@ -6,6 +6,13 @@ some specialized block types offer raii and other features.
 the main block types are:
 - `block`: a simple pair of pointer and size. treat it as you would a `byte *`.
 - `raii_block`: a move-only deallocate-on-destruction block. treat it as you would a `std::unique_ptr`.
+- `inline_block<Size, Align>`: a block that contains its memory as an array member (formerly `self_contained_block`).
+  only the address of its bytes is meaningful, so it can be neither copied nor moved: construct it where it is used
+  (e.g. as a prvalue at a call site) and pass its `get_block()` on.
+
+this library depends on nothing but the standard library. the allocators library depends on it, never the reverse
+(dd99xx architecture record, OQ2 and D4). `allocate_raii_block`, which takes an allocator, is in the allocators
+library (`allocators/block_allocators/allocate_raii_block.hpp`).
 
 the purpose of specialized block types is to allow the user to customize ownership and lifetime responsibilities on class templates that hold memory blocks internally.
 

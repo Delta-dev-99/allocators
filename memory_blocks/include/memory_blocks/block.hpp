@@ -1,12 +1,12 @@
 #pragma once
 
-#include <allocators/library_configuration/cpp_config.hpp>
+#include <memory_blocks/configuration.hpp>
 #include <cstdint>
 #include <utility>
 #include <cstddef>
 
 
-namespace dd99_allocators_namespace
+namespace dd99_memory_blocks_namespace
 {
 
     // A block of memory.

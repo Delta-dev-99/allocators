@@ -1,18 +1,19 @@
 #pragma once
 
 // AI generated
+// Not included by memory_blocks.hpp: <format> is not available in freestanding implementations.
 
-#include <allocators/structures/blocks/memory_block.hpp>
+#include <memory_blocks/block.hpp>
 #include <format>
 
-namespace dd99_allocators_namespace
+namespace dd99_memory_blocks_namespace
 {
     // (Optional) You could also add a simple formatter for std::byte*
     // if needed elsewhere, but here we directly format inside the block formatter.
 }
 
 template <>
-class std::formatter<dd99_allocators_namespace::block>
+class std::formatter<dd99_memory_blocks_namespace::block>
 {
 public:
     constexpr auto parse(std::format_parse_context& ctx)
@@ -20,12 +21,12 @@ public:
         // No format specifiers for now; just consume everything until '}'.
         auto it = ctx.begin();
         if (it != ctx.end() && *it != '}')
-            throw std::format_error("invalid format args for dd99_allocators_namespace::block");
+            throw std::format_error("invalid format args for dd99_memory_blocks_namespace::block");
         return it;
     }
 
     template <class FormatContext>
-    auto format(const dd99_allocators_namespace::block& blk, FormatContext& ctx) const
+    auto format(const dd99_memory_blocks_namespace::block& blk, FormatContext& ctx) const
     {
         return std::format_to(ctx.out(),
                               "{{base={}, size={}}}",

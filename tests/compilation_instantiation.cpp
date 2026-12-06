@@ -1,7 +1,7 @@
 
 #include <allocators/allocators.hpp>
 #include <allocators/block_allocators/utility/switch.hpp>
-#include <allocators/structures/blocks/self_contained_block.hpp>
+#include <allocators/memory_blocks.hpp>
 #include <iomanip>
 #include <iostream>
 
@@ -33,7 +33,7 @@ void print_mem(dd99_allocators_namespace::block mem)
 
 int main()
 {
-    auto memories = new dd99_allocators_namespace::self_contained_block<1024>[3];
+    auto memories = new dd99_allocators_namespace::inline_block<1024>[3];
     // dd99_allocators_namespace::Heap_Block<1024> memories[3];
 
     // TODO: enable following comments

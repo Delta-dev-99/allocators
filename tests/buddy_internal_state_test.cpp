@@ -4,8 +4,7 @@
 #include <allocators/block_allocators/basic/buddy/buddy_block_address.hpp>
 #include <allocators/block_allocators/basic/buddy/buddy_state.hpp>
 #include <allocators/block_allocators/basic/buddy/state_implementations/buddy_intrusive_state.hpp>
-#include <allocators/structures/blocks/memory_block.hpp>
-#include <allocators/structures/blocks/raii_block.hpp>
+#include <allocators/memory_blocks.hpp>
 
 #include <vector>
 #include <cassert>

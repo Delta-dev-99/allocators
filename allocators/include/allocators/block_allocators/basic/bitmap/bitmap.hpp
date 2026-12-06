@@ -1,7 +1,7 @@
 #pragma once
 
 #include <allocators/library_configuration/cpp_config.hpp>
-#include <allocators/structures/blocks/block_concept.hpp>
+#include <allocators/memory_blocks.hpp>
 #include <allocators/structures/bitmap.hpp>
 #include <allocators/alignment.hpp>
 #include <utility>

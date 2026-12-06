@@ -2,7 +2,7 @@
 
 #include <allocators/library_configuration/cpp_config.hpp>
 #include <allocators/block_allocators/block_allocator.hpp>
-#include <allocators/structures/blocks/raii_block.hpp>
+#include <allocators/block_allocators/allocate_raii_block.hpp>
 #include <allocators/structures/new_result.hpp>
 #include <allocators/alignment.hpp>
 #include <type_traits>

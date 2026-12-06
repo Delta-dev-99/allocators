@@ -1,5 +1,5 @@
 // #include <allocators/block_allocators/basic/buddy/buddy.hpp>   // adjust path as needed
-// #include <allocators/structures/blocks/memory_block.hpp>
+// #include <allocators/memory_blocks.hpp>
 
 // #include <cstdint>
 // #include <cstdio>         // printf for output

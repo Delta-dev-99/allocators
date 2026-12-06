@@ -1,6 +1,6 @@
 #pragma once
 
-#include <allocators/structures/blocks/self_contained_block.hpp>
+#include <allocators/memory_blocks.hpp>
 #include <allocators/block_allocators/basic/bitmap/bitmap.hpp>
 #include <allocators/block_allocators/basic/buddy/buddy.hpp>
 // #include <allocators/block_allocators/basic/pool.hpp>
@@ -23,6 +23,7 @@
 #include <allocators/block_allocators/utility/owner.hpp>
 // #include <allocators/block_allocators/utility/switch.hpp> // disabled temporarily (requires <tuple>)
 #include <allocators/block_allocators/utility/raii_block_allocator.hpp>
+#include <allocators/block_allocators/allocate_raii_block.hpp>
 #include <allocators/exception.hpp>
 
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <allocators/structures/blocks/raii_block.hpp>
+#include <allocators/memory_blocks.hpp>
 
 namespace dd99_allocators_namespace::block_allocator::utility
 {

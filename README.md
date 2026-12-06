@@ -62,12 +62,12 @@ three, by refusing to assume anything about the environment it runs in:
 ## 30-second example
 
 ```cpp
-#include <allocators/structures/blocks/self_contained_block.hpp>
+#include <memory_blocks/inline_block.hpp>
 #include <allocators/block_allocators/basic/stack/stack.hpp>
 
 int main()
 {
-    dd99::allocators::self_contained_block<4096> memory;   // 4 KiB, lives wherever this variable lives
+    dd99::allocators::inline_block<4096> memory;   // 4 KiB, lives wherever this variable lives
     dd99::allocators::block_allocator::Stack stack{memory.get_block()};
 
     auto blk = stack.allocate(128, alignof(std::max_align_t));
@@ -128,9 +128,24 @@ local cache with `conan export .` until it's published to a remote.
 
 NOTE: Conan support hasn't been maintained.
 
+### Two libraries
+
+The repository holds two header-only libraries:
+
+- **`memory_blocks`** (`memory_blocks/include`, namespace `dd99::memory_blocks`): the memory block vocabulary —
+  `block`, `raii_block`, `inline_block` and the block concepts. It depends on nothing but the standard library, so
+  code that only passes memory around can use it without the allocators.
+- **`allocators`** (`allocators/include`, namespace `dd99::allocators`): the allocators. It depends on
+  `memory_blocks`, never the reverse, and makes the block names available in its own namespace as well
+  (`dd99::allocators::block` is `dd99::memory_blocks::block`).
+
+Targets: CMake `dd99::memory_blocks` and `dd99::allocators`; Bazel `@dd99_allocators//memory_blocks` and
+`@dd99_allocators//allocators`. Linking `allocators` brings `memory_blocks` along.
+
 ### Just the headers
 
-It's header-only. Copy `allocators/include/allocators` onto your include path and:
+It's header-only. Copy `memory_blocks/include/memory_blocks` and `allocators/include/allocators` onto your include
+path and:
 
 ```cpp
 #include <allocators/allocators.hpp>
@@ -251,7 +266,7 @@ namespace alloc = mem::block_allocator;
 
 int main()
 {
-    mem::self_contained_block<4096> pool;
+    mem::inline_block<4096> pool;
     auto tracked = alloc::metrics::Stats(alloc::Slicing(pool.get_block()));
 
     auto a = tracked.allocate(64);
@@ -274,8 +289,8 @@ namespace mem       = dd99::allocators;
 namespace alloc     = mem::block_allocator;
 namespace ptr_alloc = mem::pointer_allocator;
 
-mem::self_contained_block<256>  fast_pool;
-mem::self_contained_block<4096> big_pool;
+mem::inline_block<256>  fast_pool;
+mem::inline_block<4096> big_pool;
 
 auto allocator = ptr_alloc::Pointer_Checked(
     alloc::composite::Fallback(
@@ -293,7 +308,7 @@ that memory is never allocated behind your back, you compute and provide it:
 
 ```cpp
 #include <allocators/block_allocators/basic/bitmap/bitmap.hpp>
-#include <allocators/structures/blocks/self_contained_block.hpp>
+#include <memory_blocks/inline_block.hpp>
 #include <vector>
 
 using namespace dd99::allocators;
@@ -303,7 +318,7 @@ int main()
     constexpr std::size_t block_size = 64;
     using bmp_alloc_type = block_allocator::bitmap<block_size>;
 
-    self_contained_block<4096> managed;                                  // memory being handed out
+    inline_block<4096> managed;                                  // memory being handed out
     auto count = bmp_alloc_type::calculate_block_count(managed.get_block());
 
     using state_bitmap = structure::Bitmap<>;
@@ -323,7 +338,7 @@ construction (including array forms), with `new_result<T>` carrying the allocati
 metadata so nothing gets lost:
 
 ```cpp
-#include <allocators/structures/blocks/self_contained_block.hpp>
+#include <memory_blocks/inline_block.hpp>
 #include <allocators/block_allocators/basic/stack/stack.hpp>
 #include <allocators/block_allocators/new.hpp>
 
@@ -331,7 +346,7 @@ struct Widget { explicit Widget(int id) : id(id) {} int id; };
 
 int main()
 {
-    dd99::allocators::self_contained_block<256> memory;
+    dd99::allocators::inline_block<256> memory;
     auto stack = dd99::allocators::block_allocator::Stack{memory.get_block()};
 
     auto widget = dd99::allocators::allocator_new<Widget>(stack, /* id = */ 42);
@@ -385,7 +400,7 @@ Since construction is explicit, a small factory function is the natural way to u
 #include <allocators/block_allocators/basic/buddy/buddy_layout.hpp>
 #include <allocators/block_allocators/basic/buddy/buddy_block_address.hpp>
 #include <allocators/block_allocators/basic/buddy/state_implementations/buddy_fused_state.hpp>
-#include <allocators/structures/blocks/raii_block.hpp>
+#include <memory_blocks/raii_block.hpp>
 #include <new>
 
 namespace mem      = dd99::allocators;

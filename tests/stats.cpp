@@ -12,8 +12,7 @@
 #include <allocators/block_allocators/basic/buddy/state_implementations/buddy_intrusive_state.hpp>
 #include <allocators/block_allocators/basic/buddy/state_implementations/buddy_fused_state.hpp>
 
-#include <allocators/structures/blocks/self_contained_block.hpp>
-#include <allocators/structures/blocks/raii_block.hpp>
+#include <allocators/memory_blocks.hpp>
 
 
 
@@ -177,7 +176,7 @@ int main()
     // using allocator_type = alloc::buddy<buddy_state_type>;
 
     // constexpr std::size_t mem_size = 1 << 20;
-    // mem::self_contained_block<mem_size> memory_ac;
+    // mem::inline_block<mem_size> memory_ac;
     // auto memory = memory_ac.get_block();
 
     // buddy_layout_type layout{memory};

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <allocators/structures/blocks/memory_block.hpp>
+#include <allocators/memory_blocks.hpp>
 #include <cstddef>
 
 

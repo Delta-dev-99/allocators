@@ -1,11 +1,11 @@
 #pragma once
 
-#include <allocators/structures/blocks/memory_block.hpp>
+#include <memory_blocks/block.hpp>
 #include <concepts>
 
 
 
-namespace dd99_allocators_namespace
+namespace dd99_memory_blocks_namespace
 {
 
     template <class T>

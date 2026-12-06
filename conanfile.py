@@ -18,7 +18,7 @@ class Allocators(ConanFile):
     # settings = "os", "arch", "compiler", "build_type"
     settings = None
     no_copy_source = True
-    exports_sources = "*CMakeLists.txt", "allocators/*", "LICENCE*"
+    exports_sources = "*CMakeLists.txt", "allocators/*", "memory_blocks/*", "LICENCE*"
 
 
     def layout(self):
@@ -56,6 +56,9 @@ class Allocators(ConanFile):
         copy(self, "*.hpp",             src=include_dir,        dst=os.path.join(self.package_folder, "include"))
         copy(self, "*.ipp",             src=include_dir,        dst=os.path.join(self.package_folder, "include"))
         copy(self, "*.h",               src=include_dir,        dst=os.path.join(self.package_folder, "include"))
+        # the memory block vocabulary, a separate library that allocators depends on
+        blocks_include_dir = os.path.join(self.source_folder, "memory_blocks", "include")
+        copy(self, "*.hpp",             src=blocks_include_dir, dst=os.path.join(self.package_folder, "include"))
 
     def package_info(self):
         self.cpp_info.set_property("cmake_target_name", "dd99::allocators")

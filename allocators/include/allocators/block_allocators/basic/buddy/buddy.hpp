@@ -1,7 +1,7 @@
 #pragma once
 
 #include <allocators/block_allocators/basic/buddy/buddy_state.hpp>
-#include <allocators/structures/blocks/memory_block.hpp>
+#include <allocators/memory_blocks.hpp>
 #include <algorithm>
 // #include <cassert>
 

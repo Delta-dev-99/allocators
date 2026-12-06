@@ -1,6 +1,6 @@
 #pragma once
 
-#include <allocators/structures/blocks/block_concept.hpp>
+#include <allocators/memory_blocks.hpp>
 #include <allocators/block_allocators/block_allocator.hpp>
 #include <allocators/alignment.hpp>
 #include <algorithm>

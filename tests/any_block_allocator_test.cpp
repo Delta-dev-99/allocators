@@ -2,7 +2,7 @@
 #include <allocators/block_allocators/any_block_allocator.hpp>
 #include <allocators/block_allocators/basic/buddy/buddy.hpp>
 #include <allocators/block_allocators/basic/buddy/state_implementations/buddy_intrusive_state.hpp>
-#include <allocators/structures/blocks/raii_block.hpp>
+#include <allocators/memory_blocks.hpp>
 // #include <allocators/block_allocators/basic/pool.hpp> // TODO: enable
 // #include <allocators/block_allocators/basic/stack.hpp> // TODO: enable
 #include <cstdio>
