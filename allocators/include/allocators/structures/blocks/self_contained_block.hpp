@@ -31,11 +31,12 @@ namespace dd99_allocators_namespace
             return (other.get_base() >= get_base()) && (other.get_end() <= get_end());
         }
 
+        // the end address is not inside the block (it was counted as inside, unlike block::contains)
         constexpr
         bool
         contains(const std::byte * ptr) const noexcept
         {
-            return (get_base() <= ptr) && (get_end() >= ptr);
+            return (get_base() <= ptr) && (get_end() > ptr);
         }
 
         constexpr

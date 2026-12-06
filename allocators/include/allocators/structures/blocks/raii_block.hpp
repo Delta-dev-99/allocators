@@ -49,9 +49,13 @@ namespace dd99_allocators_namespace
         raii_block & operator=(const raii_block &) = delete;
         raii_block & operator=(raii_block && other) noexcept
         {
+            if (this == &other) return *this; // self-move used to deallocate the block it kept
             if (!empty()) dealloc(get_block());
             dealloc = std::move(other.dealloc);
             block::operator=(std::move(other));
+            // the moved-from block no longer owns the memory (it used to keep it, and free it again: a double free)
+            other.base = nullptr;
+            other.size = 0;
             return *this;
         }
 
