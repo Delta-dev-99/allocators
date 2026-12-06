@@ -7,6 +7,7 @@ the main block types are:
 - `block`: a simple pair of pointer and size. treat it as you would a `byte *`.
 - `raii_block`: a move-only deallocate-on-destruction block. treat it as you would a `std::unique_ptr`.
 - `inline_block<Size, Align>`: a block that contains its memory as an array member (formerly `self_contained_block`).
+  `Align` defaults to 1; request the alignment the memory's user needs.
   only the address of its bytes is meaningful, so it can be neither copied nor moved: construct it where it is used
   (e.g. as a prvalue at a call site) and pass its `get_block()` on.
 

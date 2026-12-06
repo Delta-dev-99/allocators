@@ -13,7 +13,10 @@ namespace dd99_memory_blocks_namespace
     // address is. So it can be neither copied nor moved (either would give a different address, and copying the
     // bytes would suggest that they mean something). Construct it where it is used, e.g. as a prvalue at a call site
     // (guaranteed copy elision), and pass its `get_block()` to whatever uses the memory.
-    template <std::size_t Size, std::size_t Align = alignof(std::max_align_t)>
+    //
+    // `Align` defaults to 1, the minimum: users request the alignment they need, as they already choose the size
+    // (dd99xx_design ADR-IO-0023). Defaulting to `alignof(std::max_align_t)` would add padding for no stated reason.
+    template <std::size_t Size, std::size_t Align = 1>
     struct inline_block
     {
         static_assert(Size > 0, "inline_block: Size must be positive");

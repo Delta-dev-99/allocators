@@ -16,10 +16,10 @@ static int failures = 0;
 #error "memory_blocks includes allocators headers"
 #endif
 
-// inline_block: neither copyable nor movable; aligned; usable as a prvalue (guaranteed copy elision)
+// inline_block: neither copyable nor movable; aligned as requested, 1 by default; usable as a prvalue (guaranteed copy elision)
 static_assert(!std::is_copy_constructible_v<mb::inline_block<16>> && !std::is_move_constructible_v<mb::inline_block<16>>);
 static_assert(!std::is_copy_assignable_v<mb::inline_block<16>> && !std::is_move_assignable_v<mb::inline_block<16>>);
-static_assert(alignof(mb::inline_block<1>) == alignof(std::max_align_t));
+static_assert(alignof(mb::inline_block<3>) == 1 && sizeof(mb::inline_block<3>) == 3);
 static_assert(alignof(mb::inline_block<64, 64>) == 64 && sizeof(mb::inline_block<64, 64>) == 64);
 static_assert(mb::Block_Concept<mb::inline_block<8>> && mb::Block_Concept<mb::block>);
 static std::size_t size_of(const mb::inline_block<32> & b) { return b.get_size(); }
