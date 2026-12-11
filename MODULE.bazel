@@ -1,11 +1,11 @@
 """dd99xx_allocators: the `allocators` component of DD99XX, on its own.
 
-Generated from DD99XX (0.10.0) by tools/export_public; do not edit here: changes are made in DD99XX.
+Generated from DD99XX (0.10.1) by tools/export_public; do not edit here: changes are made in DD99XX.
 """
 
 module(
     name = "dd99xx_allocators",
-    version = "0.5.0",
+    version = "0.5.1",
 )
 
 bazel_dep(name = "rules_cc", version = "0.2.17")

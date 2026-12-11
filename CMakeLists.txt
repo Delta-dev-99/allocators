@@ -1,8 +1,8 @@
-# Generated from DD99XX (0.10.0) by tools/export_public; do not edit here: changes are made in DD99XX.
+# Generated from DD99XX (0.10.1) by tools/export_public; do not edit here: changes are made in DD99XX.
 cmake_minimum_required(VERSION 3.24)
 project(
     dd99xx_allocators
-    VERSION 0.5.0
+    VERSION 0.5.1
     HOMEPAGE_URL "https://github.com/Delta-dev-99/dd99xx_allocators"
     LANGUAGES CXX
 )

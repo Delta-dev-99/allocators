@@ -93,8 +93,8 @@ include(FetchContent)
 FetchContent_Declare(
     dd99xx_allocators
     GIT_REPOSITORY https://github.com/Delta-dev-99/dd99xx_allocators.git
-    GIT_TAG v0.5.0
-    FIND_PACKAGE_ARGS 0.5.0 CONFIG
+    GIT_TAG v0.5.1
+    FIND_PACKAGE_ARGS 0.5.1 CONFIG
 )
 FetchContent_MakeAvailable(dd99xx_allocators)
 
@@ -102,19 +102,20 @@ target_link_libraries(my_target PRIVATE dd99xx::allocators)
 ```
 
 Or install it (`cmake -B build && cmake --install build --prefix <prefix>`, which also installs the dependencies it
-fetched) and use `find_package(dd99xx_allocators 0.5.0 CONFIG REQUIRED)`. The targets require C++23
+fetched) and use `find_package(dd99xx_allocators 0.5.1 CONFIG REQUIRED)`. The targets require C++23
 themselves. The assertion settings are CMake cache variables (`DD99XX_ASSERTION_PRESET`, ...).
 
 ### With Bazel
 
 ```starlark
-bazel_dep(name = "dd99xx_allocators", version = "0.5.0")
+bazel_dep(name = "dd99xx_allocators", version = "0.5.1")
+bazel_dep(name = "dd99xx_assertion", version = "0.5.0")  # to set its build flags
 
 # until the modules are in a registry
 git_override(
     module_name = "dd99xx_allocators",
     remote = "https://github.com/Delta-dev-99/dd99xx_allocators.git",
-    tag = "v0.5.0",
+    tag = "v0.5.1",
 )
 git_override(
     module_name = "dd99xx_memory_blocks",
@@ -129,7 +130,8 @@ git_override(
 ```
 
 and depend on `@dd99xx_allocators//:allocators`. Build with `--cxxopt=-std=c++23`; the assertion settings are build
-flags (`--@dd99xx_assertion//:preset=hardened`, ...).
+flags (`--@dd99xx_assertion//:preset=hardened`, ...), which a module can only name if it depends on `dd99xx_assertion`
+directly, hence the second `bazel_dep`.
 
 ### Releases and history
 
