@@ -100,11 +100,11 @@
 
 #include <dd99xx/allocators/block_allocators/basic/buddy/buddy_layout.hpp>
 #include <dd99xx/allocators/block_allocators/basic/buddy/buddy_state.hpp>
-#include <algorithm>    // std::min, std::fill
+#include <dd99xx/allocators/detail/algorithms.hpp>
 #include <array>
 #include <cstddef>
 #include <limits>       // std::numeric_limits
-#include <memory>       // std::uninitialized_fill
+#include <new>          // std::launder
 #include <span>
 
 
@@ -232,7 +232,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::budd
             // The state memory is raw uninitialised bytes; construct all slots
             // in place before we start using them.
             auto slots = get_slots();
-            std::uninitialized_fill(slots.begin(), slots.end(), block_slot{});
+            allocators::detail::uninitialized_fill(slots.begin(), slots.end(), block_slot{});
 
             // All free-list heads start empty.
             m_heads.fill(block_slot::NONE);
@@ -337,7 +337,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::budd
                 // Buddy is free at the right granularity: merge.
                 unlink(buddy_idx);
                 // The merged block starts at the lower of the two addresses.
-                return to_block_base(std::min(idx, buddy_idx));
+                return to_block_base(allocators::detail::min(idx, buddy_idx));
             }
 
             // Buddy is busy or at the wrong level: just push.
@@ -352,7 +352,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::budd
         {
             // Objects are already constructed here, so plain assignment is fine.
             auto slots = get_slots();
-            std::fill(slots.begin(), slots.end(), block_slot{});
+            allocators::detail::fill(slots.begin(), slots.end(), block_slot{});
             m_heads.fill(block_slot::NONE);
             init_freelists();
         }

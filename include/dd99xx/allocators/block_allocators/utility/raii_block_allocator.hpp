@@ -1,5 +1,6 @@
 #pragma once
 
+#include <dd99xx/allocators/library_configuration/cpp_config.hpp>
 #include <dd99xx/allocators/memory_blocks.hpp>
 #include <new>
 #include <utility>
@@ -46,16 +47,21 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::util
             : m_sub_alloc(std::forward<Sub_Alloc_T>(sub_allocator))
             , m_self_ptr_block(m_sub_alloc.allocate(get_memory_overhead()))
         {
-            if (m_self_ptr_block.base) // the sub allocator could fail
-                *::new (static_cast<void *>(m_self_ptr_block.base)) raii_block_allocator * = this;
+            // precondition: the sub allocator can provide the pointer block
+            DD99XX_ALLOCATORS_ASSERT(argument_domain, high,
+                                     "raii_block_allocator: the sub allocator cannot provide its pointer block",
+                                     m_self_ptr_block.base != nullptr);
+            *::new (static_cast<void *>(m_self_ptr_block.base)) raii_block_allocator * = this;
         }
 
         raii_block_allocator(raii_block_allocator && other)
             : m_sub_alloc(std::forward<Sub_Alloc_T>(other.m_sub_alloc))
             , m_self_ptr_block(std::move(other.m_self_ptr_block))
         {
-            if (m_self_ptr_block.base)
-                *reinterpret_cast<raii_block_allocator **>(m_self_ptr_block.base) = this;
+            // precondition: other is not moved from
+            DD99XX_ALLOCATORS_ASSERT(argument_domain, high, "raii_block_allocator: moving from a moved-from allocator",
+                                     m_self_ptr_block.base != nullptr);
+            *reinterpret_cast<raii_block_allocator **>(m_self_ptr_block.base) = this;
             other.m_self_ptr_block = {};
         }
 
@@ -65,14 +71,13 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::util
         // reach this allocator.
         raii_block_allocator & operator=(raii_block_allocator && other)
         {
-            if (this != &other)
-            {
-                cleanup();
-                m_sub_alloc = std::move(other.m_sub_alloc);
-                m_self_ptr_block = std::exchange(other.m_self_ptr_block, block{});
-                if (m_self_ptr_block.base)
-                    *reinterpret_cast<raii_block_allocator **>(m_self_ptr_block.base) = this;
-            }
+            DD99XX_ALLOCATORS_ASSERT(argument_domain, high, "self-move-assignment", this != &other);
+            cleanup();
+            m_sub_alloc = std::move(other.m_sub_alloc);
+            m_self_ptr_block = std::exchange(other.m_self_ptr_block, block{});
+            DD99XX_ALLOCATORS_ASSERT(argument_domain, high, "raii_block_allocator: moving from a moved-from allocator",
+                                     m_self_ptr_block.base != nullptr);
+            *reinterpret_cast<raii_block_allocator **>(m_self_ptr_block.base) = this;
             return *this;
         }
 
@@ -108,8 +113,8 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::util
     protected:
         void cleanup()
         {
-            // Without its pointer block (moved from, or never got one), the allocator has nothing to release, and its
-            // sub allocator, possibly moved from, is not called (see block_allocator.hpp).
+            // Without its pointer block (moved from), the allocator has nothing to release, and its sub allocator,
+            // moved from too, is not called (see block_allocator.hpp).
             auto self_ptr_ptr = reinterpret_cast<raii_block_allocator **>(m_self_ptr_block.base);
             if (!self_ptr_ptr)
                 return;

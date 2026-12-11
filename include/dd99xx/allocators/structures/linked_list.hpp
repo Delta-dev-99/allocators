@@ -29,8 +29,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::structure
         constexpr basic_linked_list & operator=(const basic_linked_list &) = delete;
         constexpr basic_linked_list & operator=(basic_linked_list && other) noexcept
         {
-            if (this == &other)
-                return *this;
+            DD99XX_ALLOCATORS_ASSERT(argument_domain, high, "self-move-assignment", this != &other);
             clear();
             m_first_ptr = other.m_first_ptr;
             other.m_first_ptr = nullptr;

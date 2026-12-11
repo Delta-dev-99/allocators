@@ -5,6 +5,7 @@
 #include <dd99xx/allocators/block_allocators/basic/buddy/buddy_state.hpp>
 #include <dd99xx/allocators/structures/linked_list.hpp>
 #include <dd99xx/allocators/structures/bitmap.hpp>
+#include <dd99xx/allocators/detail/algorithms.hpp>
 #include <array>
 
 
@@ -279,7 +280,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::budd
                     auto buddy_address = layout_type::get_buddy_block_address(block_address);
                     std::byte * buddy_base = m_layout.get_block(buddy_address).base;
                     m_freelist_collection[level].remove(buddy_base);
-                    return std::min(block_base, buddy_base); // return base of joint block
+                    return allocators::detail::min(block_base, buddy_base); // return base of joint block
                 }
                 else
                 {

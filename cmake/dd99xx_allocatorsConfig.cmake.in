@@ -1,9 +1,9 @@
 @PACKAGE_INIT@
 
-# Generated from DD99XX (0.10.1) by tools/export_public; do not edit here: changes are made in DD99XX.
+# Generated from DD99XX (0.10.2) by tools/export_public; do not edit here: changes are made in DD99XX.
 include(CMakeFindDependencyMacro)
-find_dependency(dd99xx_assertion 0.5.0 CONFIG)
-find_dependency(dd99xx_memory_blocks 0.5.0 CONFIG)
+find_dependency(dd99xx_assertion 0.5.1 CONFIG)
+find_dependency(dd99xx_memory_blocks 0.6.0 CONFIG)
 
 include("${CMAKE_CURRENT_LIST_DIR}/dd99xx_allocatorsTargets.cmake")
 

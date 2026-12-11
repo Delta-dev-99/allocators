@@ -4,7 +4,7 @@
 #include <dd99xx/allocators/memory_blocks.hpp>
 #include <dd99xx/allocators/block_allocators/basic/buddy/buddy_block_address.hpp>
 #include <dd99xx/allocators/alignment.hpp>
-#include <algorithm>
+#include <dd99xx/allocators/detail/algorithms.hpp>
 #include <concepts>
 #include <array>
 #include <bit>
@@ -98,7 +98,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator::budd
         std::size_t
         get_level_alignment(level_type level)
         {
-            return std::max(std::size_t{1}, last_level_alignment >> (last_level - level));
+            return allocators::detail::max(std::size_t{1}, last_level_alignment >> (last_level - level));
         }
 
         static constexpr

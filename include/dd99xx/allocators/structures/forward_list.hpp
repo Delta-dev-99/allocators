@@ -31,8 +31,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::structure
         constexpr basic_forward_list & operator=(const basic_forward_list &) = delete;
         constexpr basic_forward_list & operator=(basic_forward_list && other) noexcept
         {
-            if (this == &other)
-                return *this;
+            DD99XX_ALLOCATORS_ASSERT(argument_domain, high, "self-move-assignment", this != &other);
             clear();
             m_first_ptr = other.m_first_ptr;
             other.m_first_ptr = nullptr;

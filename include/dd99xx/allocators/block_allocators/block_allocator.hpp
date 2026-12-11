@@ -17,6 +17,8 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1
     // - Move assignment releases the target's own state first, as its destructor would. Blocks the target had handed
     //   out can no longer be returned to anything: over memory the allocator does not own, they remain usable memory;
     //   with memory it owns, they are released with it.
+    // - Self-move-assignment (`a = std::move(a)`) is a precondition violation, asserted where the allocator defines its
+    //   own move assignment.
     // - A moved-from allocator may only be destroyed or assigned to; its state is deliberately not
     //   cleared.
     // - Anything that refers to an allocator object (a raii_block's deallocator, a composite::Ref) pins it: the

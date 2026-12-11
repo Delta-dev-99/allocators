@@ -1,26 +1,26 @@
 """dd99xx_allocators: the `allocators` component of DD99XX, on its own.
 
-Generated from DD99XX (0.10.1) by tools/export_public; do not edit here: changes are made in DD99XX.
+Generated from DD99XX (0.10.2) by tools/export_public; do not edit here: changes are made in DD99XX.
 """
 
 module(
     name = "dd99xx_allocators",
-    version = "0.5.1",
+    version = "0.6.0",
 )
 
 bazel_dep(name = "rules_cc", version = "0.2.17")
-bazel_dep(name = "dd99xx_assertion", version = "0.5.0")
-bazel_dep(name = "dd99xx_memory_blocks", version = "0.5.0")
+bazel_dep(name = "dd99xx_assertion", version = "0.5.1")
+bazel_dep(name = "dd99xx_memory_blocks", version = "0.6.0")
 
 # Until the modules are in a registry, they are fetched from their repositories. Overrides only apply to the root
 # module: a project that depends on this one needs the same overrides in its own MODULE.bazel.
 git_override(
     module_name = "dd99xx_assertion",
     remote = "https://github.com/Delta-dev-99/dd99xx_assertion.git",
-    tag = "v0.5.0",
+    tag = "v0.5.1",
 )
 git_override(
     module_name = "dd99xx_memory_blocks",
     remote = "https://github.com/Delta-dev-99/dd99xx_memory_blocks.git",
-    tag = "v0.5.0",
+    tag = "v0.6.0",
 )

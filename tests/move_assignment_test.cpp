@@ -125,8 +125,8 @@ int main()
         CHECK(&r1.get() == &s2 && r1.allocate(8).base == arena_2);
     }
 
-    // The slicing and pool allocators hand their free lists over, and survive self-move-assignment (a pool used to
-    // empty its free list).
+    // The slicing and pool allocators hand their free lists over. (Self-move-assignment is a precondition violation,
+    // asserted.)
     {
         ba::Slicing target{memory_1};
         ba::Slicing source{memory_2};
@@ -137,8 +137,11 @@ int main()
         CHECK(target.allocate(32).base != nullptr);
 
         ba::Pool<16> pool{memory_1};
-        ba::Pool<16> & alias = pool;
-        pool = std::move(alias);
+        ba::Pool<16> other_pool{memory_2};
+        block p = other_pool.allocate(16);
+        pool = std::move(other_pool);
+        CHECK(pool.owns(p));
+        pool.deallocate(p);
         CHECK(pool.allocate(16).base != nullptr);
     }
 
@@ -158,8 +161,6 @@ int main()
             }
             CHECK(deallocations == before + 1); // through target
         }   // source, moved from, destroyed here
-        auto & alias = target;
-        target = std::move(alias);
         auto rb = target.allocate(8);
         CHECK(rb.get_base() != nullptr);
         auto moved = std::move(target); // move construction: target is moved from, then destroyed at scope end

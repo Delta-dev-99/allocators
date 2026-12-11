@@ -2,7 +2,7 @@
 
 #include <dd99xx/allocators/block_allocators/basic/buddy/buddy_state.hpp>
 #include <dd99xx/allocators/memory_blocks.hpp>
-#include <algorithm>
+#include <dd99xx/allocators/detail/algorithms.hpp>
 // #include <cassert>
 
 
@@ -70,7 +70,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator
             
             if (requested_size == 0) return {};
             const auto size_level = layout_type::calculate_block_level(requested_size);
-            const auto alignment_level = std::max(size_level, layout_type::get_alignment_level(requested_alignment));
+            const auto alignment_level = allocators::detail::max(size_level, layout_type::get_alignment_level(requested_alignment));
             
             // now, get a block from the alignment level and split it down to the size level
             auto block_level = alignment_level;

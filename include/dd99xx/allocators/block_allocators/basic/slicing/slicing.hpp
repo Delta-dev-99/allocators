@@ -51,11 +51,9 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator
             { }
             Slicing_Freelist & operator=(Slicing_Freelist && other) noexcept
             {
-                if (this != &other)
-                {
-                    clear();
-                    first = std::exchange(other.first, nullptr);
-                }
+                DD99XX_ALLOCATORS_ASSERT(argument_domain, high, "self-move-assignment", this != &other);
+                clear();
+                first = std::exchange(other.first, nullptr);
                 return *this;
             }
 

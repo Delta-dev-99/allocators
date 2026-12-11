@@ -3,7 +3,7 @@
 #include <dd99xx/allocators/memory_blocks.hpp>
 #include <dd99xx/allocators/block_allocators/block_allocator.hpp>
 #include <dd99xx/allocators/alignment.hpp>
-#include <algorithm>
+#include <dd99xx/allocators/detail/algorithms.hpp>
 #include <bit>
 
 
@@ -54,7 +54,7 @@ namespace dd99xx::allocators::inline dd99xx_allocators_v1::block_allocator
                 if constexpr (natural_alignment > 1)
                 {
                     const auto aligned_end = align_up(aligned_current + requested_size, natural_alignment);
-                    requested_size = std::min(available_aligned_size, static_cast<std::size_t>(aligned_end - aligned_current));
+                    requested_size = allocators::detail::min(available_aligned_size, static_cast<std::size_t>(aligned_end - aligned_current));
                 }
                 block allocated_block{.base = aligned_current, .size = requested_size};
                 m_current = allocated_block.get_end();
