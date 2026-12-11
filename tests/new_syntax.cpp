@@ -1,8 +1,8 @@
 
-#include <allocators/memory_blocks.hpp>
-#include <allocators/block_allocators/new.hpp>
-#include <allocators/block_allocators/basic/stack/stack.hpp>
-#include <allocators/pointer_allocators/basic.hpp>
+#include <dd99xx/allocators/memory_blocks.hpp>
+#include <dd99xx/allocators/block_allocators/new.hpp>
+#include <dd99xx/allocators/block_allocators/basic/stack/stack.hpp>
+#include <dd99xx/allocators/pointer_allocators/basic.hpp>
 #include <iostream>
 
 
@@ -19,7 +19,7 @@ int main()
 {
     // TODO: enable
 
-    namespace mem = dd99_allocators_namespace;
+    namespace mem = dd99xx::allocators;
     namespace blk_alloc = mem::block_allocator;
     namespace ptr_alloc = mem::pointer_allocator;
 

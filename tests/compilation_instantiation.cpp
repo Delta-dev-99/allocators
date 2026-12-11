@@ -1,7 +1,7 @@
 
-#include <allocators/allocators.hpp>
-#include <allocators/block_allocators/utility/switch.hpp>
-#include <allocators/memory_blocks.hpp>
+#include <dd99xx/allocators/allocators.hpp>
+#include <dd99xx/allocators/block_allocators/utility/switch.hpp>
+#include <dd99xx/allocators/memory_blocks.hpp>
 #include <iomanip>
 #include <iostream>
 
@@ -24,7 +24,7 @@ std::size_t mem_req_switch_func(Memory_Request mem_req)
 }
 
 
-void print_mem(dd99_allocators_namespace::block mem)
+void print_mem(dd99xx::allocators::block mem)
 {
     std::cout << std::setw(20) << std::hex << mem.base << " :   "
               << std::setw(10) << std::dec << mem.size << "\n";
@@ -33,14 +33,14 @@ void print_mem(dd99_allocators_namespace::block mem)
 
 int main()
 {
-    auto memories = new dd99_allocators_namespace::inline_block<1024>[3];
-    // dd99_allocators_namespace::Heap_Block<1024> memories[3];
+    auto memories = new dd99xx::allocators::inline_block<1024>[3];
+    // dd99xx::allocators::Heap_Block<1024> memories[3];
 
     // TODO: enable following comments
-    // dd99_allocators_namespace::block_allocator::utility::Switch my_switch(mem_req_switch_func,
-    //     dd99_allocators_namespace::block_allocator::Slicing{memories[0]},
-    //     dd99_allocators_namespace::block_allocator::Stack{memories[1]},
-    //     dd99_allocators_namespace::block_allocator::Slicing{memories[2]}
+    // dd99xx::allocators::block_allocator::utility::Switch my_switch(mem_req_switch_func,
+    //     dd99xx::allocators::block_allocator::Slicing{memories[0]},
+    //     dd99xx::allocators::block_allocator::Stack{memories[1]},
+    //     dd99xx::allocators::block_allocator::Slicing{memories[2]}
     // );
 
     // auto x = my_switch.allocate(Memory_Request{.priority = 0, .size = 1024});

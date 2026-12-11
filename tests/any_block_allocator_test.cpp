@@ -1,18 +1,18 @@
 // test_any_block_allocator.cpp
-#include <allocators/block_allocators/any_block_allocator.hpp>
-#include <allocators/block_allocators/basic/buddy/buddy.hpp>
-#include <allocators/block_allocators/basic/buddy/state_implementations/buddy_intrusive_state.hpp>
-#include <allocators/memory_blocks.hpp>
-// #include <allocators/block_allocators/basic/pool.hpp> // TODO: enable
-// #include <allocators/block_allocators/basic/stack.hpp> // TODO: enable
+#include <dd99xx/allocators/block_allocators/any_block_allocator.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/state_implementations/buddy_intrusive_state.hpp>
+#include <dd99xx/allocators/memory_blocks.hpp>
+// #include <dd99xx/allocators/block_allocators/basic/pool.hpp> // TODO: enable
+// #include <dd99xx/allocators/block_allocators/basic/stack.hpp> // TODO: enable
 #include <cstdio>
 #include <cstring>
 #include <array>
 #include <memory>
 #include <new>
 
-using namespace dd99_allocators_namespace;
-using namespace dd99_allocators_namespace::block_allocator;
+using namespace dd99xx::allocators;
+using namespace dd99xx::allocators::block_allocator;
 
 // utility: aligned memory buffer
 alignas(32 * 1024) static std::byte buffer[64 * 1024]; // alignment required by buddy with 64-byte blocks and up to 5 levels (max block size 2048 bytes) - ensures the entire buffer can be used without alignment issues

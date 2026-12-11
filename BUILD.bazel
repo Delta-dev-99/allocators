@@ -1,18 +1,74 @@
-load("@hedron_compile_commands//:refresh_compile_commands.bzl", "refresh_compile_commands")
+# Generated from DD99XX (0.10.0) by tools/export_public; do not edit here: changes are made in DD99XX.
 
-refresh_compile_commands(
-    name = "refresh_compile_commands",
+load("//bazel:header_compilation_tests.bzl", "cc_header_compilation_suite", "make_header_map")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
-#     # Specify the targets of interest.
-#     # For example, specify a dict of targets and any flags required to build.
-    targets = {
-        "//..." : "",
-#     #   "//:my_output_1": "--important_flag1 --important_flag2=true",
-#     #   "//:my_output_2": "",
-    },
-#     # No need to add flags already in .bazelrc. They're automatically picked up.
-#     # If you don't need flags, a list of targets is also okay, as is a single target string.
-#     # Wildcard patterns, like //... for everything, *are* allowed here, just like a build.
-#       # As are additional targets (+) and subtractions (-), like in bazel query https://docs.bazel.build/versions/main/query.html#expressions
-#     # And if you're working on a header-only library, specify a test or binary target that compiles it.
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "LICENSE",
+    "NOTICE",
+])
+
+cc_library(
+    name = "allocators",
+    hdrs = glob(["include/**/*.hpp"]),
+    strip_include_prefix = "include",
+    deps = [
+        "@dd99xx_assertion//:assertion",
+        "@dd99xx_memory_blocks//:memory_blocks",
+    ],
 )
+
+alias(
+    name = "dd99xx_allocators",
+    actual = ":allocators",
+)
+
+# the name of the same target inside DD99XX
+alias(
+    name = "hosted",
+    actual = ":allocators",
+)
+
+cc_library(
+    name = "test_check",
+    testonly = True,
+    hdrs = ["test_support/dd99xx_test/check.hpp"],
+    strip_include_prefix = "test_support",
+    visibility = ["//visibility:private"],
+)
+
+# every header compiles on its own
+cc_header_compilation_suite(
+    name = "header_tests",
+    hdrs_map = make_header_map(glob(["include/**/*.hpp"])),
+    deps = [":allocators"],
+)
+
+[cc_test(
+    name = src.removeprefix("tests/").removesuffix(".cpp"),
+    size = "small",
+    srcs = [src] + glob(
+        ["tests/*.hpp"],
+        allow_empty = True,
+    ),
+    deps = [
+        ":test_check",
+        ":allocators",
+    ],
+) for src in [
+    "tests/any_block_allocator_test.cpp",
+    "tests/basic_buddy_allocator_test.cpp",
+    "tests/buddy_allocator_algorithms_2.cpp",
+    "tests/buddy_allocator_test_2.cpp",
+    "tests/buddy_internal_state_test.cpp",
+    "tests/compilation_instantiation.cpp",
+    "tests/compile_array_alignment_static_assertions.cpp",
+    "tests/move_assignment_test.cpp",
+    "tests/new_syntax.cpp",
+    "tests/test2.cpp",
+    "tests/test3.cpp",
+    "tests/test_assert.cpp",
+]]

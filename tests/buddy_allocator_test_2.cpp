@@ -1,12 +1,12 @@
-#include <allocators/block_allocators/basic/buddy/buddy.hpp>
-#include <allocators/block_allocators/basic/buddy/buddy_layout.hpp>
-#include <allocators/block_allocators/basic/buddy/buddy_block_address.hpp>
-#include <allocators/block_allocators/basic/buddy/buddy_state.hpp>
-#include <allocators/block_allocators/basic/buddy/state_implementations/buddy_intrusive_state.hpp>
-#include <allocators/block_allocators/basic/buddy/state_implementations/buddy_fused_state.hpp>
-#include <allocators/memory_blocks.hpp>
-#include <allocators/structures/linked_list.hpp>
-#include <allocators/structures/bitmap.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy_layout.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy_block_address.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy_state.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/state_implementations/buddy_intrusive_state.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/state_implementations/buddy_fused_state.hpp>
+#include <dd99xx/allocators/memory_blocks.hpp>
+#include <dd99xx/allocators/structures/linked_list.hpp>
+#include <dd99xx/allocators/structures/bitmap.hpp>
 
 #include <cassert>
 #include <cstring>
@@ -22,17 +22,17 @@
 template <std::size_t BlockSize, std::size_t Levels, class LevelType = unsigned int, class IndexType = unsigned int>
 auto make_buddy_alloc2(std::size_t managed_size)
 {
-    using blk_addr_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_block_address<LevelType, IndexType>;
-    using raii_block_type = dd99_allocators_namespace::raii_block<>;
-    using layout_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_standard_layout<blk_addr_type, BlockSize, Levels, BlockSize << (Levels-1), raii_block_type>;
-    using traits_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_intrusive_state_traits<layout_type>;
-    using state_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_intrusive_state<layout_type, raii_block_type>;
+    using blk_addr_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_block_address<LevelType, IndexType>;
+    using raii_block_type = dd99xx::allocators::raii_block<>;
+    using layout_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_standard_layout<blk_addr_type, BlockSize, Levels, BlockSize << (Levels-1), raii_block_type>;
+    using traits_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_intrusive_state_traits<layout_type>;
+    using state_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_intrusive_state<layout_type, raii_block_type>;
 
     constexpr std::size_t managed_alignment = layout_type::last_level_alignment;
     std::byte * managed_ptr = reinterpret_cast<std::byte *>(::operator new(managed_size, std::align_val_t{managed_alignment}));
     raii_block_type managed_block{
-        dd99_allocators_namespace::block{.base = managed_ptr, .size = managed_size},
-        [](dd99_allocators_namespace::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{managed_alignment}); }
+        dd99xx::allocators::block{.base = managed_ptr, .size = managed_size},
+        [](dd99xx::allocators::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{managed_alignment}); }
     };
 
     layout_type layout{std::move(managed_block)};
@@ -41,29 +41,29 @@ auto make_buddy_alloc2(std::size_t managed_size)
     constexpr auto state_alignment = traits_type::get_state_alignment();
     std::byte * state_ptr = reinterpret_cast<std::byte *>(::operator new(state_size, std::align_val_t{state_alignment}));
     raii_block_type state_block{
-        dd99_allocators_namespace::block{.base = state_ptr, .size = state_size},
-        [](dd99_allocators_namespace::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{state_alignment}); }
+        dd99xx::allocators::block{.base = state_ptr, .size = state_size},
+        [](dd99xx::allocators::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{state_alignment}); }
     };
 
     auto state = traits_type::make_state(std::move(layout), std::move(state_block));
 
-    return dd99_allocators_namespace::block_allocator::buddy{std::move(state)};
+    return dd99xx::allocators::block_allocator::buddy{std::move(state)};
 }
 
 template <std::size_t BlockSize, std::size_t Levels, class LevelType = unsigned int, class IndexType = unsigned int>
 auto make_buddy_alloc(std::size_t managed_size)
 {
-    using blk_addr_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_block_address<LevelType, IndexType>;
-    using raii_block_type = dd99_allocators_namespace::raii_block<>;
-    using layout_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_standard_layout<blk_addr_type, BlockSize, Levels, BlockSize << (Levels-1), raii_block_type>;
-    using traits_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_fused_state_traits<layout_type>;
-    using state_type = dd99_allocators_namespace::block_allocator::buddy_namespace::buddy_fused_state<layout_type, raii_block_type>;
+    using blk_addr_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_block_address<LevelType, IndexType>;
+    using raii_block_type = dd99xx::allocators::raii_block<>;
+    using layout_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_standard_layout<blk_addr_type, BlockSize, Levels, BlockSize << (Levels-1), raii_block_type>;
+    using traits_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_fused_state_traits<layout_type>;
+    using state_type = dd99xx::allocators::block_allocator::buddy_namespace::buddy_fused_state<layout_type, raii_block_type>;
 
     constexpr std::size_t managed_alignment = layout_type::last_level_alignment;
     std::byte * managed_ptr = reinterpret_cast<std::byte *>(::operator new(managed_size, std::align_val_t{managed_alignment}));
     raii_block_type managed_block{
-        dd99_allocators_namespace::block{.base = managed_ptr, .size = managed_size},
-        [](dd99_allocators_namespace::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{managed_alignment}); }
+        dd99xx::allocators::block{.base = managed_ptr, .size = managed_size},
+        [](dd99xx::allocators::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{managed_alignment}); }
     };
 
     layout_type layout{std::move(managed_block)};
@@ -72,13 +72,13 @@ auto make_buddy_alloc(std::size_t managed_size)
     constexpr auto state_alignment = traits_type::get_state_alignment();
     std::byte * state_ptr = reinterpret_cast<std::byte *>(::operator new(state_size, std::align_val_t{state_alignment}));
     raii_block_type state_block{
-        dd99_allocators_namespace::block{.base = state_ptr, .size = state_size},
-        [](dd99_allocators_namespace::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{state_alignment}); }
+        dd99xx::allocators::block{.base = state_ptr, .size = state_size},
+        [](dd99xx::allocators::block blk){ if(blk.base != nullptr) ::operator delete(blk.base, std::align_val_t{state_alignment}); }
     };
 
     auto state = traits_type::make_state(std::move(layout), std::move(state_block));
 
-    return dd99_allocators_namespace::block_allocator::buddy{std::move(state)};
+    return dd99xx::allocators::block_allocator::buddy{std::move(state)};
 }
 
 // Overload that computes managed_size as largest block times some count
@@ -149,8 +149,10 @@ bool test_alignment() {
     assert(blk.size == 64);
     assert(is_aligned(blk.base, 512));
 
-    // only run the test if assertions won't catch the intentional misuse
-    if constexpr (DD99_ALLOCATORS_ASSERT_LEVEL < DD99_ALLOCATORS_ASSERT_LEVEL_HARDENED)
+    // only run the test if the precondition is neither checked nor assumed (with `assume`, the intentional misuse
+    // would be undefined behaviour)
+    namespace A = dd99xx::assertion;
+    if constexpr (A::semantic_for<A::kinds::argument_domain>(A::severity::high, false) == A::semantic::ignore)
     {
         // Request alignment larger than max
         auto blk2 = allocator.allocate(64, 4096);
@@ -303,7 +305,7 @@ bool test_state_insufficient_memory() {
 // -----------------------------------------------------------------------------
 bool test_fragmentation() {
     auto allocator = make_buddy_alloc<32, 5>(32 * 16); // 512 bytes
-    std::vector<dd99_allocators_namespace::block> blocks;
+    std::vector<dd99xx::allocators::block> blocks;
     for (int i = 0; i < 8; ++i) {
         auto blk = allocator.allocate(32);
         assert(blk.base);

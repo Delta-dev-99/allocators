@@ -1,36 +1,32 @@
-
-// #include <assert.h>
-#include <allocators/library_configuration/assertions.hpp>
-#include <iostream>
+// The allocators assert through DD99XX's assertion facility: a failure reaches the
+// program's handler, which can tell from assertion_info::component that it came from the allocators.
+#include <dd99xx/allocators/alignment.hpp>
+#include <dd99xx_test/check.hpp>
+#include <cstddef>
 #include <string_view>
-// #include <stacktrace>
 
-#include <source_location>
+namespace A = dd99xx::assertion;
 
-
-inline constexpr void my_assert(bool exp, std::string_view file = __builtin_FILE(), const int line = __builtin_LINE(), std::string_view func = __builtin_FUNCTION())
+namespace dd99xx::assertion
 {
-    
-    std::cout << "assert called on '" << file << "':" << line << " on function: " << func << " \n";
+    [[noreturn]] void assertion_failed(const assertion_info & info) noexcept
+    {
+        const bool ok = std::string_view{info.component.data(), info.component.size()} == "allocators"
+            && std::string_view{info.kind.data(), info.kind.size()} == "argument_domain"
+            && info.severity == severity::high;
+        if (!ok) __builtin_printf("handler called with unexpected information\n");
+        dd99xx_test::exit_now(ok ? 0 : 2);
+    }
 }
-
-
-void f(int x)
-{
-    my_assert(x > 5);
-}
-
 
 int main()
 {
-    // TODO:
-    // DD99_ALLOCATOR_ASSERT(true);
-    // DD99_ALLOCATOR_ASSERT(false);
-
-    // my_assert(("some bad expression", 0));
-
-    // f(3);
-
-    // std::cout << __builtin_FILE() << "\n";
-    // std::cout << __builtin_LINE() << "\n";
+    // `align_up` requires a power-of-2 alignment (argument_domain, high). Violating it is undefined behaviour unless
+    // the assertion is enforced, so the test only runs where it is (the `hardened` and `debug` presets).
+    if constexpr (A::semantic_for<A::kinds::argument_domain>(A::severity::high, false) != A::semantic::enforce)
+        return 0;
+    std::byte storage[8];
+    (void)dd99xx::allocators::align_up(storage, 3);
+    __builtin_printf("the assertion did not fire\n");
+    return 1;
 }

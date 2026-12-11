@@ -1,6 +1,8 @@
+"""Header self-containment tests: one cc_test per header that only includes it."""
+
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
-def make_header_map(label_list, strip_prefix="include/"):
+def make_header_map(label_list, strip_prefix = "include/"):
     """Helper to create the header map. Use with caution."""
     return {label: label.partition(strip_prefix)[2] for label in label_list}
 
@@ -38,17 +40,15 @@ def cc_header_compilation_test(name, header_label, include_path, srcs = [], deps
         features = features + ["cxx26_standard"],
         timeout = timeout,
         size = size,
-        # copts = copts + ["-nostdlib", "-nostdinc"],
         copts = copts,
         tags = tags,
-        **kwargs,
+        **kwargs
     )
 
 def cc_header_compilation_suite(name, hdrs_map, srcs = [], deps = [], features = [], timeout = "short", size = "small", copts = [], tags = [], **kwargs):
-                               
     """
     Creates a test suite of compilation tests for a list of headers.
-    
+
     Args:
         name: Name for the test suite target
         srcs: List of additional source files for the tests
@@ -57,7 +57,7 @@ def cc_header_compilation_suite(name, hdrs_map, srcs = [], deps = [], features =
         timeout: Test timeout (short, moderate, long, eternal)
         size: Test size (small, medium, large, enormous)
         copts: compiler options
-        tags: Tags for all tests        
+        tags: Tags for all tests
         hdrs_map: a map from header labels to include paths
         **kwargs: Additional arguments passed to cc_test
     """
@@ -79,6 +79,7 @@ def cc_header_compilation_suite(name, hdrs_map, srcs = [], deps = [], features =
             **kwargs
         )
         test_targets.append(":" + test_name)
+
     # Create a test_suite to group all generated tests.
     native.test_suite(
         name = name,

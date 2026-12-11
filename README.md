@@ -1,6 +1,6 @@
-# dd99::allocators — composable, policy-free C++23 allocators
+# dd99xx::allocators — composable, policy-free C++23 allocators
 
-A header-only C++23 library for building exactly the memory allocator you need, one
+A header-only C++23 component of DD99XX for building exactly the memory allocator you need, one
 composable piece at a time — from user-space object pools to freestanding kernel arenas.
 
 ![C++23](https://img.shields.io/badge/C%2B%2B-23-blue.svg)
@@ -35,7 +35,7 @@ including its own bookkeeping memory — and nothing more.
 ## Why this library
 
 Most allocator libraries pick a lane: general-purpose (`malloc`), STL-integrated
-(`std::pmr`), or embedded/kernel-only (write-your-own). `dd99::allocators` works across all
+(`std::pmr`), or embedded/kernel-only (write-your-own). `dd99xx::allocators` works across all
 three, by refusing to assume anything about the environment it runs in:
 
 - **You always control the memory.** The allocators built into this library never call
@@ -62,13 +62,13 @@ three, by refusing to assume anything about the environment it runs in:
 ## 30-second example
 
 ```cpp
-#include <memory_blocks/inline_block.hpp>
-#include <allocators/block_allocators/basic/stack/stack.hpp>
+#include <dd99xx/memory_blocks/inline_block.hpp>
+#include <dd99xx/allocators/block_allocators/basic/stack/stack.hpp>
 
 int main()
 {
-    dd99::allocators::inline_block<4096> memory;   // 4 KiB, lives wherever this variable lives
-    dd99::allocators::block_allocator::Stack stack{memory.get_block()};
+    dd99xx::allocators::inline_block<4096> memory;   // 4 KiB, lives wherever this variable lives
+    dd99xx::allocators::block_allocator::Stack stack{memory.get_block()};
 
     auto blk = stack.allocate(128, alignof(std::max_align_t));
     // ... use blk.base, blk.size ...
@@ -78,87 +78,88 @@ int main()
 
 ## Getting started
 
-### CMake
+`dd99xx::allocators` is built on the memory block vocabulary of
+[`dd99xx::memory_blocks`](https://github.com/Delta-dev-99/dd99xx_memory_blocks) and reports contract violations
+through [DD99XX's assertion facility](https://github.com/Delta-dev-99/dd99xx_assertion). It is a component of DD99XX
+(a C++ standard library project), published here on its own.
+
+### With CMake
+
+From the repository, at a release tag (an installed package is used instead if `find_package` finds one; the
+dependencies are fetched the same way):
 
 ```cmake
 include(FetchContent)
 FetchContent_Declare(
-    dd99_allocators
-    GIT_REPOSITORY https://github.com/<your-username>/allocators.git
-    GIT_TAG        main
+    dd99xx_allocators
+    GIT_REPOSITORY https://github.com/Delta-dev-99/dd99xx_allocators.git
+    GIT_TAG v0.5.0
+    FIND_PACKAGE_ARGS 0.5.0 CONFIG
 )
-FetchContent_MakeAvailable(dd99_allocators)
+FetchContent_MakeAvailable(dd99xx_allocators)
 
-target_link_libraries(your_target PRIVATE dd99::allocators)
+target_link_libraries(my_target PRIVATE dd99xx::allocators)
 ```
 
-Or, if you're vendoring the repo directly: `add_subdirectory(external/allocators)` and
-link against `dd99::allocators`.
+Or install it (`cmake -B build && cmake --install build --prefix <prefix>`, which also installs the dependencies it
+fetched) and use `find_package(dd99xx_allocators 0.5.0 CONFIG REQUIRED)`. The targets require C++23
+themselves. The assertion settings are CMake cache variables (`DD99XX_ASSERTION_PRESET`, ...).
 
-### Bazel (bzlmod)
+### With Bazel
 
-```python
-# MODULE.bazel
-bazel_dep(name = "dd99_allocators", version = "2.0.0")
+```starlark
+bazel_dep(name = "dd99xx_allocators", version = "0.5.0")
+
+# until the modules are in a registry
 git_override(
-    module_name = "dd99_allocators",
-    remote = "https://github.com/<your-username>/allocators.git",
-    commit = "<commit-hash>",
+    module_name = "dd99xx_allocators",
+    remote = "https://github.com/Delta-dev-99/dd99xx_allocators.git",
+    tag = "v0.5.0",
+)
+git_override(
+    module_name = "dd99xx_memory_blocks",
+    remote = "https://github.com/Delta-dev-99/dd99xx_memory_blocks.git",
+    tag = "v0.5.0",
+)
+git_override(
+    module_name = "dd99xx_assertion",
+    remote = "https://github.com/Delta-dev-99/dd99xx_assertion.git",
+    tag = "v0.5.0",
 )
 ```
 
-```python
-# BUILD
-cc_binary(
-    name = "your_target",
-    srcs = ["main.cpp"],
-    deps = ["@dd99_allocators//allocators"],
-)
-```
+and depend on `@dd99xx_allocators//:allocators`. Build with `--cxxopt=-std=c++23`; the assertion settings are build
+flags (`--@dd99xx_assertion//:preset=hardened`, ...).
 
-### Conan
+### Releases and history
 
-```ini
-[requires]
-allocators/2.0.0
-```
+Versions follow SemVer. Before 1.0, the API and ABI may change between minor versions; the names stay in the
+`dd99xx_allocators_v1` namespace until 1.0, which will move them to `dd99xx_allocators_v1_1`, so that code built
+against a 0.x release does not link with 1.0.
 
-The recipe is a plain `header-library` package (see `conanfile.py`) — export it to your
-local cache with `conan export .` until it's published to a remote.
+Up to `v0.4` this repository was the `allocators` library (namespace `dd99::allocators`), developed here; its last
+commit is tagged `standalone-final`. The library then became a component of DD99XX, and from `v0.5.0` this repository
+is generated from it: the memory blocks moved to their own repository,
+[`dd99xx_memory_blocks`](https://github.com/Delta-dev-99/dd99xx_memory_blocks), the names to `dd99xx::allocators`
+and `dd99xx::memory_blocks`, and the headers to `<dd99xx/allocators/...>` and `<dd99xx/memory_blocks/...>`.
 
-NOTE: Conan support hasn't been maintained.
+### Two components
 
-### Two libraries
-
-The repository holds two header-only libraries:
-
-- **`memory_blocks`** (`memory_blocks/include`, namespace `dd99::memory_blocks`): the memory block vocabulary —
-  `block`, `raii_block`, `inline_block` and the block concepts. It depends on nothing but the standard library, so
-  code that only passes memory around can use it without the allocators.
-- **`allocators`** (`allocators/include`, namespace `dd99::allocators`): the allocators. It depends on
+- **`memory_blocks`** (`<dd99xx/memory_blocks/...>`, namespace `dd99xx::memory_blocks`): the memory block vocabulary,
+  `block`, `raii_block`, `inline_block` and the block concepts. Code that only passes memory around can use it
+  without the allocators.
+- **`allocators`** (`<dd99xx/allocators/...>`, namespace `dd99xx::allocators`): the allocators. It depends on
   `memory_blocks`, never the reverse, and makes the block names available in its own namespace as well
-  (`dd99::allocators::block` is `dd99::memory_blocks::block`).
+  (`dd99xx::allocators::block` is `dd99xx::memory_blocks::block`).
 
-Targets: CMake `dd99::memory_blocks` and `dd99::allocators`; Bazel `@dd99_allocators//memory_blocks` and
-`@dd99_allocators//allocators`. Linking `allocators` brings `memory_blocks` along.
-
-### Just the headers
-
-It's header-only. Copy `memory_blocks/include/memory_blocks` and `allocators/include/allocators` onto your include
-path and:
-
-```cpp
-#include <allocators/allocators.hpp>
-```
-
-Note that the umbrella header is intentionally *not* exhaustive — see
-[Freestanding & kernel support](#freestanding--kernel-support) for what's opt-in and why.
+Both version their names (`dd99xx_allocators_v1`, `dd99xx_memory_blocks_v1`).
 
 ### Requirements
 
-- A compiler with C++23 support and `-std=c++23`. Developed and tested with **GCC 13+**;
-  other compilers are currently untested.
-- CMake ≥ 3.21, or Bazel with bzlmod enabled, if you're not vendoring headers directly.
+- A C++23 compiler and standard library. Tested with Clang 20 and GCC 14.
+- CMake 3.24 or newer, or Bazel 9.
+- [`dd99xx_memory_blocks`](https://github.com/Delta-dev-99/dd99xx_memory_blocks) and
+  [`dd99xx_assertion`](https://github.com/Delta-dev-99/dd99xx_assertion), fetched by the build (below).
 
 ## Core concepts
 
@@ -210,29 +211,31 @@ away — you only pay for a vtable when you explicitly use
 
 ### Configurable assertions
 
-Instead of a single hard-coded `assert`, the library has four escalating tiers, each
-independently toggleable, and a single user-overridable `[[noreturn]]` handler:
+The allocators assert through DD99XX's assertion facility ([`docs/assertions.md`](https://github.com/Delta-dev-99/dd99xx_assertion/blob/main/docs/assertions.md) in `dd99xx_assertion`), so they
+are configured like every other component, and a failure reaches one program-wide `[[noreturn]]` handler. The
+library's former tiers are severities:
 
-| Level | Meaning | Default |
-|---|---|---|
-| `NONE` | No checks | — |
-| `CRITICAL` | Allocator state corruption / construction errors — dangerous to continue | on, always |
-| `HARDENED` | API contract violations (caller bugs) — misaligned memory, bad alignment argument, etc. | off in `NDEBUG` builds |
-| `DEBUG` | Internal invariant checks, too expensive for any production build | on outside `NDEBUG` |
+| Former tier | Severity | Meaning | Enforced by the preset |
+|---|---|---|---|
+| `CRITICAL` | `critical` | allocator state corruption, construction errors: dangerous to continue | `critical` and above |
+| `HARDENED` | `high` | API contract violations (caller bugs): misaligned memory, bad alignment argument, etc. | `hardened` and above |
+| `DEBUG` | `low` (kind `internal`) | internal invariant checks, which only a bug in the library breaks | `debug` |
+
+The default preset is `debug` in development builds and `critical` in optimised ones. Assertions that are not
+enforced are assumed by default, so violating them is undefined behaviour. A handler recognises the allocators'
+failures by `assertion_info::component`:
 
 ```cpp
-// override the default abort-and-print handler, e.g. to call your kernel's panic():
-namespace dd99::allocators
+// e.g. to call your kernel's panic():
+namespace dd99xx::assertion
 {
-    void allocators_assertion_failed(const assertion_info & info) noexcept
+    [[noreturn]] void assertion_failed(const assertion_info & info) noexcept
     {
-        panic("%.*s:%u: %.*s", (int)info.file.size(), info.file.data(),
-              info.line, (int)info.message.size(), info.message.data());
+        panic("%.*s: %.*s:%u: %.*s", (int)info.component.size(), info.component.data(),
+              (int)info.file.size(), info.file.data(), info.line, (int)info.message.size(), info.message.data());
     }
 }
 ```
-
-Tune the compiled-in tier with `-DDD99_ALLOCATORS_ASSERT_LEVEL=0..3`.
 
 ## A tour of the allocators
 
@@ -258,10 +261,10 @@ Composition is just nested construction — here's a freelist allocator with all
 statistics bolted on, with no code changes to either piece:
 
 ```cpp
-#include <allocators/allocators.hpp>
-#include <allocators/block_allocators/basic/slicing/slicing.hpp>
+#include <dd99xx/allocators/allocators.hpp>
+#include <dd99xx/allocators/block_allocators/basic/slicing/slicing.hpp>
 
-namespace mem   = dd99::allocators;
+namespace mem   = dd99xx::allocators;
 namespace alloc = mem::block_allocator;
 
 int main()
@@ -282,10 +285,10 @@ Or a two-tier allocator that tries one pool and falls back to another, each with
 stats, exposed through a checked pointer API:
 
 ```cpp
-#include <allocators/allocators.hpp>
-#include <allocators/block_allocators/basic/slicing/slicing.hpp>
+#include <dd99xx/allocators/allocators.hpp>
+#include <dd99xx/allocators/block_allocators/basic/slicing/slicing.hpp>
 
-namespace mem       = dd99::allocators;
+namespace mem       = dd99xx::allocators;
 namespace alloc     = mem::block_allocator;
 namespace ptr_alloc = mem::pointer_allocator;
 
@@ -307,11 +310,11 @@ Some allocators need memory for their own state as well as the memory they hand 
 that memory is never allocated behind your back, you compute and provide it:
 
 ```cpp
-#include <allocators/block_allocators/basic/bitmap/bitmap.hpp>
-#include <memory_blocks/inline_block.hpp>
+#include <dd99xx/allocators/block_allocators/basic/bitmap/bitmap.hpp>
+#include <dd99xx/memory_blocks/inline_block.hpp>
 #include <vector>
 
-using namespace dd99::allocators;
+using namespace dd99xx::allocators;
 
 int main()
 {
@@ -338,21 +341,21 @@ construction (including array forms), with `new_result<T>` carrying the allocati
 metadata so nothing gets lost:
 
 ```cpp
-#include <memory_blocks/inline_block.hpp>
-#include <allocators/block_allocators/basic/stack/stack.hpp>
-#include <allocators/block_allocators/new.hpp>
+#include <dd99xx/memory_blocks/inline_block.hpp>
+#include <dd99xx/allocators/block_allocators/basic/stack/stack.hpp>
+#include <dd99xx/allocators/block_allocators/new.hpp>
 
 struct Widget { explicit Widget(int id) : id(id) {} int id; };
 
 int main()
 {
-    dd99::allocators::inline_block<256> memory;
-    auto stack = dd99::allocators::block_allocator::Stack{memory.get_block()};
+    dd99xx::allocators::inline_block<256> memory;
+    auto stack = dd99xx::allocators::block_allocator::Stack{memory.get_block()};
 
-    auto widget = dd99::allocators::allocator_new<Widget>(stack, /* id = */ 42);
+    auto widget = dd99xx::allocators::allocator_new<Widget>(stack, /* id = */ 42);
     // widget->id == 42
 
-    dd99::allocators::allocator_delete(stack, widget);
+    dd99xx::allocators::allocator_delete(stack, widget);
 }
 ```
 
@@ -367,9 +370,9 @@ storing heterogeneous allocators in a container — `any_block_allocator_ref` gi
 non-owning, manually-vtabled wrapper that still satisfies `Block_Allocator`:
 
 ```cpp
-#include <allocators/block_allocators/any_block_allocator.hpp>
+#include <dd99xx/allocators/block_allocators/any_block_allocator.hpp>
 
-void fill(dd99::allocators::block_allocator::any_block_allocator_ref allocator)
+void fill(dd99xx::allocators::block_allocator::any_block_allocator_ref allocator)
 {
     auto blk = allocator.allocate(64);
     // ...
@@ -396,14 +399,14 @@ Two state implementations ship today:
 Since construction is explicit, a small factory function is the natural way to use it:
 
 ```cpp
-#include <allocators/block_allocators/basic/buddy/buddy.hpp>
-#include <allocators/block_allocators/basic/buddy/buddy_layout.hpp>
-#include <allocators/block_allocators/basic/buddy/buddy_block_address.hpp>
-#include <allocators/block_allocators/basic/buddy/state_implementations/buddy_fused_state.hpp>
-#include <memory_blocks/raii_block.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy_layout.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/buddy_block_address.hpp>
+#include <dd99xx/allocators/block_allocators/basic/buddy/state_implementations/buddy_fused_state.hpp>
+#include <dd99xx/memory_blocks/raii_block.hpp>
 #include <new>
 
-namespace mem      = dd99::allocators;
+namespace mem      = dd99xx::allocators;
 namespace alloc    = mem::block_allocator;
 namespace buddy_ns = alloc::buddy_namespace;
 
@@ -461,9 +464,8 @@ Kernel and freestanding use is a first-class target, not an afterthought:
   — see [Configurable assertions](#configurable-assertions) above.
 - **Standard-library-heavy pieces are opt-in headers, not part of the umbrella
   include.** `<chrono>`-based timing (`metrics::Timing`) and `<tuple>`-based `Switch`
-  are excluded from `<allocators/allocators.hpp>` by default; include them explicitly if
-  you want them. This keeps `#include <allocators/allocators.hpp>` safe to reach for on
-  a freestanding target without auditing every transitive header first.
+  are excluded from `<dd99xx/allocators/allocators.hpp>` by default; include them explicitly if
+  you want them.
 
 ## Design philosophy
 
@@ -481,14 +483,17 @@ extend it:
   support either case. `composite::Ref` exists purely as a convenience on top of this:
   it lets you write `Stats(Ref(allocator))` and get reference composition without
   spelling out template arguments explicitly.
-- **Allocators are construct-once; assignment is deliberately not supported.** Every
-  allocator and composing type is move-constructible but never assignable, by design —
-  not an oversight to be filled in later. Same-type assignment would either mutate
-  through a reference member (silently corrupting whatever it points at, since a
-  reference can't be rebound) or need a representation change just to make "rebind" and
-  "mutate in place" distinguishable, for a capability that's already better served by
-  `any_block_allocator_ref` when you actually need to swap one allocator strategy for
-  another at runtime.
+- **Allocators move, and move-assign; they never copy.** A stateful allocator cannot be
+  copied (two copies would manage the same memory), but it can be moved and
+  move-assigned: the memory it manages does not move with it, only its state does, so
+  blocks handed out before a move stay valid and go back to the allocator they were moved
+  into. Move assignment first releases the target's own state, as its destructor would.
+  A moved-from allocator may only be destroyed or assigned to. Composing types default
+  their assignment, so one that stores a dependency by reference (`Fallback<Alloc1,
+  Alloc2 &>`) is not assignable: assignment never mutates through a reference.
+  `composite::Ref` holds a pointer, so assigning it rebinds it, as
+  `std::reference_wrapper` does. Containers rely on this to replace the allocator they
+  hold (this used to be deliberately unsupported).
 - **Policy via concept, not virtual dispatch.** `Block_Allocator` and `State_Concept`
   are structural concepts, not base classes; the assertion system is a compile-time
   configurable macro layer rather than a runtime-polymorphic logger.
@@ -519,7 +524,7 @@ On the horizon, roughly in priority order:
 5. **`verify_invariants()`** — a debug-only consistency checker for the more stateful
    allocators.
 
-Beyond that, the `TODO` file in the repo has a longer wishlist: an affix allocator, a
+Beyond that, there is a longer wishlist: an affix allocator, a
 cascading allocator, logarithmic bucketizers, thread-local/thread-caching/CPU-arena/
 queueing allocators for multithreaded use, fragmentation and usage statistics, a hash
 specialization for `block`, and a scope-based auto-freeing allocator wrapper.
@@ -546,17 +551,14 @@ composable-allocator talk at CppCon 2015, and `std::pmr`. Where it differs:
 
 ## Testing & quality
 
-- Every public header is compiled as its own standalone translation unit
-  (`cc_header_compilation_suite` in the Bazel build) to guarantee headers are
-  self-sufficient and don't silently depend on include order elsewhere in the project.
+- Every public header is compiled as its own standalone translation unit, against the standard library alone, to guarantee
+  headers are self-sufficient and don't silently depend on include order elsewhere.
 - The buddy allocator's block-count-vs-bitmap-size sizing math is checked against
   brute-force and binary-search reference implementations across millions of randomized
   cases (`tests/buddy_allocator_algorithms*.cpp`).
 - Internal buddy state — freelist contents, bitmap toggling, splitting and merging — has
   dedicated white-box tests (`tests/buddy_internal_state_test*.cpp`).
-- Both the CMake and Bazel builds compile with `-Wall -Wextra -Weffc++ -Wconversion
-  -Wsign-conversion -Wshadow` (and more) taken seriously, not just switched on and
-  ignored.
+- The tests run in CMake and Bazel builds, with Clang and GCC, on every change (`.github/workflows/ci.yml`).
 
 ## Contributing
 
@@ -564,16 +566,15 @@ Issues and PRs are welcome, especially around:
 
 - The roadmap items above (the `pmr` bridge is the single most useful contribution for
   most users right now).
-- Additional allocator types from the `TODO` wishlist.
+- Additional allocator types from the wishlist above.
 - Portability testing and fixes on other compilers.
 
-If you're adding a header, please keep it warning-clean under the flags listed in
-[Testing & quality](#testing--quality) and add it to the relevant CMake/Bazel test
-target so it gets a standalone compilation check for free.
+This repository is generated from DD99XX, where the allocators are developed: issues are welcome here, and pull
+requests are ported there (they are not merged in this repository, whose content is replaced by each release).
 
 ## Support this project
 
-If `dd99::allocators` is useful to you, sponsorship helps justify the time spent
+If `dd99xx::allocators` is useful to you, sponsorship helps justify the time spent
 maintaining and extending it.
 
 - **GitHub Sponsors:** _coming soon_
